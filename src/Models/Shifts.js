@@ -2,6 +2,13 @@ const mongoose = require("mongoose");
 
 const shiftSchema = new mongoose.Schema(
   {
+    // School ke saath shift ko link karna
+    school_id: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "School",
+      required: true,
+    },
+
     name: {
       type: String,
       required: true,

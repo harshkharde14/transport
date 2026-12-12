@@ -1,22 +1,57 @@
+const mongoose = require("mongoose");
 const School = require("../Models/School");
+const AcademicYear = require("../Models/AcademicYear");
 
 // Create School
 const createSchoolService = async (data) => {
   // Required fields validation
   if (typeof data.name !== "string" || !data.name.trim()) {
-    throw new Error("School name is required and cannot be empty");
+    const error = new Error("School name is required and cannot be empty");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  // Academic Year validation
+  if (
+    typeof data.ac_year !== "string" ||
+    !/^\d{4}-\d{4}$/.test(data.ac_year.trim())
+  ) {
+    const error = new Error(
+      "Academic year must be in YYYY-YYYY format, e.g. 2026-2027",
+    );
+    error.statusCode = 400;
+    throw error;
+  }
+
+  // Remove extra spaces
+  data.ac_year = data.ac_year.trim();
+
+  // Split academic year into start and end year
+  const [startYear, endYear] = data.ac_year.split("-").map(Number);
+
+  // Validate consecutive years
+  if (startYear < 1000 || endYear > 9999 || endYear !== startYear + 1) {
+    const error = new Error(
+      "Academic year must have consecutive years, e.g. 2026-2027",
+    );
+    error.statusCode = 400;
+    throw error;
   }
 
   // School code validation
   if (data.code) {
-    throw new Error("School code is auto-generated");
+    const error = new Error("School code is auto-generated");
+    error.statusCode = 400;
+    throw error;
   }
 
   // Phone number validation (+91 required)
   if (!/^\+91[0-9]{10}$/.test(data.phone || "")) {
-    throw new Error(
+    const error = new Error(
       "Phone number must start with +91 and contain exactly 10 digits",
     );
+    error.statusCode = 400;
+    throw error;
   }
 
   // Email validation
@@ -24,7 +59,9 @@ const createSchoolService = async (data) => {
     typeof data.email !== "string" ||
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim())
   ) {
-    throw new Error("Please provide a valid email address");
+    const error = new Error("Please provide a valid email address");
+    error.statusCode = 400;
+    throw error;
   }
 
   // Normalize email
@@ -52,9 +89,11 @@ const createSchoolService = async (data) => {
     !data.address.state.trim() ||
     !/^\d{6}$/.test(data.address.postal_code || "")
   ) {
-    throw new Error(
+    const error = new Error(
       "Valid address, city, state and 6-digit postal code are required",
     );
+    error.statusCode = 400;
+    throw error;
   }
 
   // Status validation
@@ -62,7 +101,9 @@ const createSchoolService = async (data) => {
     data.status !== undefined &&
     !["active", "inactive"].includes(data.status)
   ) {
-    throw new Error("Status must be active or inactive");
+    const error = new Error("Status must be active or inactive");
+    error.statusCode = 400;
+    throw error;
   }
 
   // Allocation version validation
@@ -70,7 +111,11 @@ const createSchoolService = async (data) => {
     data.allocation_version !== undefined &&
     (!Number.isInteger(data.allocation_version) || data.allocation_version < 0)
   ) {
-    throw new Error("Allocation version must be a non-negative integer");
+    const error = new Error(
+      "Allocation version must be a non-negative integer",
+    );
+    error.statusCode = 400;
+    throw error;
   }
 
   // Generate school code
@@ -86,7 +131,7 @@ const createSchoolService = async (data) => {
   return await School.create(data);
 };
 
-//get school by Id
+// Get school by Code
 const getSchoolByCodeService = async (schoolCode) => {
   const school = await School.findOne({ code: schoolCode });
 
@@ -95,13 +140,15 @@ const getSchoolByCodeService = async (schoolCode) => {
     error.statusCode = 404;
     throw error;
   }
+
   return school;
 };
 
-// Update School By Code ********************************************************
+// Update School By Code
 const updateSchoolService = async (schoolCode, data) => {
   const allowedFields = [
     "name",
+    "ac_year",
     "phone",
     "email",
     "address",
@@ -111,21 +158,93 @@ const updateSchoolService = async (schoolCode, data) => {
 
   const updateData = {};
 
-  // Sirf allowed fields update hongi
+  // Only allowed fields will be updated
   for (const field of allowedFields) {
     if (data[field] !== undefined) {
       updateData[field] = data[field];
     }
   }
 
-  // Check karo ki update ke liye data diya hai ya nahi
+  // Check whether update data is provided
   if (Object.keys(updateData).length === 0) {
     const error = new Error("Please provide fields to update");
     error.statusCode = 400;
     throw error;
   }
 
-  // School find karke update karo
+  // Academic Year validation during update
+  if (updateData.ac_year !== undefined) {
+    if (
+      typeof updateData.ac_year !== "string" ||
+      !/^\d{4}-\d{4}$/.test(updateData.ac_year.trim())
+    ) {
+      const error = new Error(
+        "Academic year must be in YYYY-YYYY format, e.g. 2026-2027",
+      );
+      error.statusCode = 400;
+      throw error;
+    }
+
+    updateData.ac_year = updateData.ac_year.trim();
+
+    const [startYear, endYear] = updateData.ac_year.split("-").map(Number);
+
+    if (startYear < 1000 || endYear > 9999 || endYear !== startYear + 1) {
+      const error = new Error(
+        "Academic year must have consecutive years, e.g. 2026-2027",
+      );
+      error.statusCode = 400;
+      throw error;
+    }
+  }
+
+  // Email validation during update
+  if (updateData.email !== undefined) {
+    if (
+      typeof updateData.email !== "string" ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(updateData.email.trim())
+    ) {
+      const error = new Error("Please provide a valid email address");
+      error.statusCode = 400;
+      throw error;
+    }
+
+    updateData.email = updateData.email.trim().toLowerCase();
+
+    const existingEmail = await School.findOne({
+      email: updateData.email,
+      code: { $ne: schoolCode },
+    });
+
+    if (existingEmail) {
+      const error = new Error("Email already exists");
+      error.statusCode = 409;
+      throw error;
+    }
+  }
+
+  // Phone number validation during update
+  if (updateData.phone !== undefined) {
+    if (!/^\+91[0-9]{10}$/.test(updateData.phone)) {
+      const error = new Error(
+        "Phone number must start with +91 and contain exactly 10 digits",
+      );
+      error.statusCode = 400;
+      throw error;
+    }
+  }
+
+  // Status validation during update
+  if (
+    updateData.status !== undefined &&
+    !["active", "inactive"].includes(updateData.status)
+  ) {
+    const error = new Error("Status must be active or inactive");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  // Find and update school
   const school = await School.findOneAndUpdate(
     { code: schoolCode },
     { $set: updateData },

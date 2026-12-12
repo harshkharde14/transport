@@ -2,27 +2,19 @@ const mongoose = require("mongoose");
 
 const academicYearSchema = new mongoose.Schema(
   {
-    year_name: {
+    name: {
       type: String,
       required: true,
       trim: true,
-      unique: true,
     },
 
-    start_date: {
+    starts_on: {
       type: Date,
       required: true,
     },
 
-    end_date: {
+    ends_on: {
       type: Date,
-      required: true,
-    },
-
-    status: {
-      type: String,
-      enum: ["upcoming", "active", "closed"],
-      default: "upcoming",
       required: true,
     },
 
@@ -31,27 +23,10 @@ const academicYearSchema = new mongoose.Schema(
       default: false,
     },
 
-    created_by: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
-    },
-
-    closed_at: {
-      type: Date,
-      default: null,
-    },
-
-    closed_by: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      default: null,
-    },
-
-    close_reason: {
+    status: {
       type: String,
-      default: null,
-      trim: true,
+      enum: ["planned", "active", "closed"],
+      required: true,
     },
   },
   {

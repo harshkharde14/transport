@@ -5,10 +5,10 @@ const {
   updateAcademicYear,
 } = require("../Services/academicYearService");
 
-// Create Academic Year
+// CREATE Academic Year
 const createAcademicYearController = async (req, res) => {
   try {
-    const academicYear = await createAcademicYear(req, res);
+    const academicYear = await createAcademicYear(req.body);
 
     return res.status(201).json({
       success: true,
@@ -16,19 +16,24 @@ const createAcademicYearController = async (req, res) => {
       data: academicYear,
     });
   } catch (error) {
-    console.error("Academic Year Error:", error.message);
+    console.error("Create Academic Year Error:", error);
 
-    return res.status(400).json({
+    return res.status(error.statusCode || 500).json({
       success: false,
-      message: error.message,
+      message: error.message || "Internal server error",
     });
   }
 };
 
-// Get All Academic Years
+// GET All Academic Years
 const getAllAcademicYearsController = async (req, res) => {
   try {
-    const academicYears = await getAllAcademicYears();
+    const filters = {
+      status: req.query.status,
+      is_current: req.query.is_current,
+    };
+
+    const academicYears = await getAllAcademicYears(filters);
 
     return res.status(200).json({
       success: true,
@@ -36,50 +41,38 @@ const getAllAcademicYearsController = async (req, res) => {
       data: academicYears,
     });
   } catch (error) {
-    console.error("Get Academic Years Error:", error.message);
+    console.error("Get Academic Years Error:", error);
 
-    return res.status(500).json({
+    return res.status(error.statusCode || 500).json({
       success: false,
-      message: "Failed to fetch academic years",
+      message: error.message || "Failed to fetch academic years",
     });
   }
 };
 
-// Get Academic Year By ID
+// GET Academic Year By ID
 const getAcademicYearByIdController = async (req, res) => {
   try {
     const academicYear = await getAcademicYearById(req.params.id);
-
-    if (!academicYear) {
-      return res.status(404).json({
-        success: false,
-        message: "Academic year not found",
-      });
-    }
 
     return res.status(200).json({
       success: true,
       data: academicYear,
     });
   } catch (error) {
-    return res.status(400).json({
+    console.error("Get Academic Year By ID Error:", error);
+
+    return res.status(error.statusCode || 500).json({
       success: false,
-      message: error.message,
+      message: error.message || "Internal server error",
     });
   }
 };
 
-// Update Academic Year
+// UPDATE Academic Year
 const updateAcademicYearController = async (req, res) => {
   try {
     const academicYear = await updateAcademicYear(req.params.id, req.body);
-
-    if (!academicYear) {
-      return res.status(404).json({
-        success: false,
-        message: "Academic year not found",
-      });
-    }
 
     return res.status(200).json({
       success: true,
@@ -87,11 +80,11 @@ const updateAcademicYearController = async (req, res) => {
       data: academicYear,
     });
   } catch (error) {
-    console.error("Update Academic Year Error:", error.message);
+    console.error("Update Academic Year Error:", error);
 
-    return res.status(400).json({
+    return res.status(error.statusCode || 500).json({
       success: false,
-      message: error.message,
+      message: error.message || "Internal server error",
     });
   }
 };
@@ -102,5 +95,3 @@ module.exports = {
   getAcademicYearByIdController,
   updateAcademicYearController,
 };
-
-//update api essue

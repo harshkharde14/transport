@@ -272,7 +272,7 @@ Collections 01-19 are the main admission and transport-allocation design. Collec
 
 | Key                         | Type     | Sample value                            | Information                                                                                            |
 | --------------------------- | -------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `application_no`            | String   | `APP-2026-0001`                         | Unique application number within the school.                                                           |
+| `application_id`            | String   | `APP-2026-0001`                         | Unique application number within the school.                                                           |
 | `parent_id`                 | ObjectId | `@parent`                               | Parent who submitted the application.                                                                  |
 | `academic_year_id`          | ObjectId | `@year`                                 | Requested school year.                                                                                 |
 | `requested_class_id`        | ObjectId | `@class`                                | Class requested by the parent.                                                                         |

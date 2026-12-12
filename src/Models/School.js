@@ -8,6 +8,11 @@ const schoolSchema = new mongoose.Schema(
       unique: true,
       trim: true,
     },
+    ac_year: {
+      type: String,
+      required: true,
+      trim: true,
+    },
     name: {
       type: String,
       required: true,

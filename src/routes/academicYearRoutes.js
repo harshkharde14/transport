@@ -1,4 +1,5 @@
 const express = require("express");
+const router = express.Router();
 
 const {
   createAcademicYearController,
@@ -7,18 +8,16 @@ const {
   updateAcademicYearController,
 } = require("../Controllers/academicYearController");
 
-const router = express.Router();
-
-// Create Academic Year
+// Create
 router.post("/academic-years", createAcademicYearController);
 
-// Get All Academic Years
+// Get All
 router.get("/academic-years", getAllAcademicYearsController);
 
-// Get Academic Year By ID
+// Get By ID
 router.get("/academic-years/:id", getAcademicYearByIdController);
 
-// Update Academic Year
+// Update
 router.put("/academic-years/:id", updateAcademicYearController);
 
 module.exports = router;
